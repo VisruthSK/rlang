@@ -11,6 +11,7 @@ extern r_obj* rlang_ns_env;
 
 void deprecate_soft(const char* msg, const char* id, r_obj* env);
 void deprecate_warn(const char* id, const char* fmt, ...);
+void deprecate_warn_ns(const char* id_name, const char* msg_name);
 void deprecate_stop(const char* fmt, ...);
 
 bool r_is_prefixed_call(r_obj* x, const char* name);

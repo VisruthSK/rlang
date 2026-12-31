@@ -139,7 +139,7 @@ static void require_glue(void) {
 
     if (!r_is_bool(out)) {
         r_abort(
-            "Internal error: Expected scalar logical from `requireNamespace()`."
+            "Internal error: Expected scalar logical from `is_installed()`."
         );
     }
     if (!r_lgl_get(out, 0)) {
@@ -599,7 +599,7 @@ static r_obj* maybe_auto_name(r_obj* x, enum arg_named named) {
     r_obj* names = r_names(x);
 
     if (named == ARG_NAMED_auto && (names == r_null || r_chr_has(names, ""))) {
-        x = r_eval_with_x(auto_name_call, x, r_envs.base);
+        x = r_eval_with_x(auto_name_call, x, rlang_ns_env);
     }
 
     return x;
@@ -772,8 +772,8 @@ static void dots_check_homonyms(r_obj* dots, r_obj* nms) {
 
         struct r_pair args[] = {{r_sym("dots"), dots}, {r_sym("dups"), dups}};
         r_exec_n(
-            r_null,
-            abort_dots_homonyms_ns_sym,
+            r_sym("abort_dots_homonyms"),
+            rlang_ns_get("abort_dots_homonyms"),
             args,
             R_ARR_SIZEOF(args),
             env
@@ -1161,11 +1161,8 @@ r_obj* ffi_dots_pairlist(
 void rlang_init_dots(r_obj* ns) {
     glue_embrace_fn = r_eval(r_sym("glue_embrace"), ns);
 
-    auto_name_call = r_parse("rlang:::quos_auto_name(x)");
+    auto_name_call = r_parse("quos_auto_name(x)");
     r_preserve(auto_name_call);
-
-    abort_dots_homonyms_ns_sym = r_parse("rlang:::abort_dots_homonyms");
-    r_preserve(abort_dots_homonyms_ns_sym);
 
     {
         spliced_box_prototype = KEEP(r_alloc_list(1));
@@ -1209,8 +1206,6 @@ static r_obj* glue_embrace_fn = NULL;
 static r_obj* dots_homonyms_values = NULL;
 static r_obj* dots_ignore_empty_values = NULL;
 static r_obj* quosures_prototype = NULL;
-
-static r_obj* abort_dots_homonyms_ns_sym = NULL;
 
 static struct r_lazy dots_homonyms_arg = {0};
 static struct r_lazy dots_ignore_empty_arg = {0};

@@ -4,13 +4,14 @@
 #define RLANG_ENV_H
 
 #include "rlang-types.h"
+
+extern r_obj* rlang_ns_env;
 #include "cnd.h"
 #include "globals.h"
 #include "obj.h"
 
 #define RLANG_USE_R_EXISTS (R_VERSION < R_Version(4, 2, 0))
 
-extern r_obj* r_methods_ns_env;
 
 static inline r_obj* r_env_names(r_obj* env) {
     return R_lsInternal3(env, TRUE, FALSE);
@@ -36,9 +37,6 @@ static inline r_obj* r_env_parent(r_obj* env) {
 
 static inline bool r_is_environment(r_obj* x) {
     return TYPEOF(x) == ENVSXP;
-}
-static inline bool r_is_namespace(r_obj* x) {
-    return R_IsNamespaceEnv(x);
 }
 
 r_obj* r_env_until(r_obj* env, r_obj* sym, r_obj* last);
@@ -73,7 +71,6 @@ static inline bool r_env_has_anywhere(r_obj* env, r_obj* sym) {
 
 bool r_env_has_missing(r_obj* env, r_obj* sym);
 
-r_obj* r_ns_env(const char* pkg);
 r_obj* r_base_ns_get(const char* name);
 
 r_obj* r_alloc_environment(r_ssize size, r_obj* parent);

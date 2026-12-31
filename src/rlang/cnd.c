@@ -33,7 +33,6 @@ void r_warn(const char* fmt, ...) {
     FREE(1);
 }
 
-static r_obj* err_call = NULL;
 void r_abort(const char* fmt, ...) {
     char buf[BUFSIZE];
     INTERP(buf, fmt, ...);
@@ -71,7 +70,7 @@ r_no_return void r_abort_call(r_obj* call, const char* fmt, ...) {
 }
 
 void r_cnd_signal(r_obj* cnd) {
-    r_eval_with_x(cnd_signal_call, cnd, r_envs.base);
+    r_eval_with_x(cnd_signal_call, cnd, rlang_ns_env);
 }
 
 // For `R_interrupts_suspended`
@@ -132,31 +131,23 @@ void r_init_library_cnd(void) {
     wng_call = r_parse("warning(x, call. = FALSE)");
     r_preserve(wng_call);
 
-    err_call = r_parse("rlang::abort(x)");
-    r_preserve(err_call);
-
-    cnd_signal_call = r_parse("rlang::cnd_signal(x)");
+    cnd_signal_call = r_parse("cnd_signal(x)");
     r_preserve(cnd_signal_call);
-
-    // Silence "'noreturn' attribute does not apply to types warning".
-    // It seems like GCC doesn't handle attributes in casts so we need
-    // to cast through a typedef.
-    // https://stackoverflow.com/questions/9441262/function-pointer-to-attribute-const-function
-    typedef r_no_return void (*r_stop_internal_t)(
-        const char*,
-        int,
-        r_obj*,
-        const char* fmt,
-        ...
-    );
-    r_stop_internal =
-        (r_stop_internal_t) R_GetCCallable("rlang", "rlang_stop_internal2");
-
-    r_format_error_arg = (const char* (*) (r_obj*
-    ) ) r_peek_c_callable("rlang", "rlang_format_error_arg");
-    r_obj_type_friendly_full = (const char* (*) (r_obj*, bool, bool
-    ) ) r_peek_c_callable("rlang", "rlang_obj_type_friendly_full");
 }
+
+extern r_no_return void rlang_stop_internal2(
+    const char* file,
+    int line,
+    r_obj* call,
+    const char* fmt,
+    ...
+);
+extern const char* rlang_format_error_arg(r_obj* arg);
+extern const char* rlang_obj_type_friendly_full(
+    r_obj* x,
+    bool value,
+    bool length
+);
 
 r_no_return void (*r_stop_internal)(
     const char* file,
@@ -164,13 +155,13 @@ r_no_return void (*r_stop_internal)(
     r_obj* call,
     const char* fmt,
     ...
-) = NULL;
+) = &rlang_stop_internal2;
 
 static r_obj* cnd_signal_call = NULL;
 
-const char* (*r_format_error_arg)(r_obj* arg) = NULL;
+const char* (*r_format_error_arg)(r_obj* arg) = &rlang_format_error_arg;
 const char* (*r_obj_type_friendly_full)(r_obj* x, bool value, bool length) =
-    NULL;
+    &rlang_obj_type_friendly_full;
 
 const char* r_format_lazy_error_arg(struct r_lazy arg) {
     r_obj* ffi_arg = KEEP(r_lazy_eval(arg));

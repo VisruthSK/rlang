@@ -27,7 +27,9 @@ r_obj* new_preserved_empty_list(void) {
  */
 void rlang_print_backtrace(bool full) {
     r_obj* env = KEEP(r_peek_frame());
-    r_obj* trace = KEEP(r_parse_eval("rlang::trace_back()", env));
+    r_obj* trace_back_call =
+        KEEP(r_new_call(rlang_ns_get("trace_back"), r_null));
+    r_obj* trace = KEEP(r_eval(trace_back_call, env));
 
     const char* source =
         full ? "print(x, simplify = 'none')" : "print(x, simplify = 'branch')";
@@ -35,7 +37,7 @@ void rlang_print_backtrace(bool full) {
 
     r_eval_with_x(call, trace, r_envs.base);
 
-    FREE(3);
+    FREE(4);
     return;
 }
 
@@ -46,8 +48,8 @@ void rlang_print_backtrace(bool full) {
  * ```
  */
 void rlang_env_print(r_obj* x) {
-    r_obj* call = KEEP(r_parse("base::print(rlang::env_print(x))"));
-    r_eval_with_x(call, x, r_envs.base);
+    r_obj* call = KEEP(r_parse("print(env_print(x))"));
+    r_eval_with_x(call, x, rlang_ns_env);
 
     FREE(1);
     return;
@@ -64,7 +66,7 @@ void deprecate_soft(const char* msg, const char* id, r_obj* env) {
     r_obj* msg_ = KEEP(r_chr(msg));
     r_obj* id_ = KEEP(r_chr(id));
 
-    r_eval_with_xyz(deprecate_soft_call, msg_, id_, env, r_envs.base);
+    r_eval_with_xyz(deprecate_soft_call, msg_, id_, env, rlang_ns_env);
 
     FREE(2);
 }
@@ -91,7 +93,15 @@ void deprecate_warn(const char* id, const char* fmt, ...) {
     id = id ? id : buf;
     r_obj* id_ = KEEP(r_chr(id));
 
-    r_eval_with_xy(deprecate_warn_call, msg_, id_, r_envs.base);
+    r_eval_with_xy(deprecate_warn_call, msg_, id_, rlang_ns_env);
+    FREE(2);
+}
+
+void deprecate_warn_ns(const char* id_name, const char* msg_name) {
+    r_obj* id = KEEP(rlang_ns_get(id_name));
+    r_obj* msg = KEEP(rlang_ns_get(msg_name));
+
+    r_eval_with_xy(deprecate_warn_call, msg, id, rlang_ns_env);
     FREE(2);
 }
 
@@ -272,10 +282,9 @@ r_obj* ffi_getppid(void) {
 }
 
 void rlang_init_utils(void) {
-    deprecate_warn_call = r_parse("rlang:::deprecate_warn(x, id = y)");
+    deprecate_warn_call = r_parse("deprecate_warn(x, id = y)");
     r_preserve(deprecate_warn_call);
 
-    deprecate_soft_call =
-        r_parse("rlang:::deprecate_soft(x, id = y, user_env = z)");
+    deprecate_soft_call = r_parse("deprecate_soft(x, id = y, user_env = z)");
     r_preserve(deprecate_soft_call);
 }

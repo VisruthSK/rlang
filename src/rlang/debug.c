@@ -23,6 +23,6 @@ void r_browse_at(r_obj* env) {
 
 void r_dbg_str(r_obj* x) {
     r_obj* call = KEEP(r_parse("str(x)"));
-    r_eval_with_x(call, x, r_ns_env("utils"));
+    r_eval_with_x(call, x, rlang_ns_env);
     FREE(1);
 }

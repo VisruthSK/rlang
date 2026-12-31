@@ -17,7 +17,6 @@ lib-files = \
         rlang/env.c \
         rlang/env-binding.c \
         rlang/eval.c \
-        rlang/export.c \
         rlang/fn.c \
         rlang/formula.c \
         rlang/globals.c \

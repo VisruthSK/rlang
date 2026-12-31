@@ -472,9 +472,6 @@ r_obj* ffi_env_poke_parent(r_obj* env, r_obj* new_parent) {
     // For the R level API, we do our own checks on top of
     // what `r_env_poke_parent()` (really `base::parent.env<-`)
     // does to throw better user facing error messages
-    if (R_IsNamespaceEnv(env)) {
-        r_abort("Can't change the parent of a namespace environment");
-    }
     if (R_IsPackageEnv(env)) {
         r_abort("Can't change the parent of a package environment");
     }

@@ -103,37 +103,15 @@ void signal_uqs_soft_deprecation(void) {
 }
 
 void signal_namespaced_uq_deprecation(void) {
-    deprecate_warn(
-        "namespaced rlang::UQ()",
-        "Prefixing `UQ()` with the rlang namespace is deprecated as of rlang "
-        "0.3.0.\n"
-        "Please use the non-prefixed form or `!!` instead.\n"
-        "\n"
-        "  # Bad:\n"
-        "  rlang::expr(mean(rlang::UQ(var) * 100))\n"
-        "\n"
-        "  # Ok:\n"
-        "  rlang::expr(mean(UQ(var) * 100))\n"
-        "\n"
-        "  # Good:\n"
-        "  rlang::expr(mean(!!var * 100))\n"
+    deprecate_warn_ns(
+        "namespaced_uq_deprecation_id",
+        "namespaced_uq_deprecation_msg"
     );
 }
 void signal_namespaced_uqs_deprecation(void) {
-    deprecate_warn(
-        "namespaced rlang::UQS()",
-        "Prefixing `UQS()` with the rlang namespace is deprecated as of rlang "
-        "0.3.0.\n"
-        "Please use the non-prefixed form or `!!!` instead.\n"
-        "\n"
-        "  # Bad:\n"
-        "  rlang::expr(mean(rlang::UQS(args)))\n"
-        "\n"
-        "  # Ok:\n"
-        "  rlang::expr(mean(UQS(args)))\n"
-        "\n"
-        "  # Good:\n"
-        "  rlang::expr(mean(!!!args))\n"
+    deprecate_warn_ns(
+        "namespaced_uqs_deprecation_id",
+        "namespaced_uqs_deprecation_msg"
     );
 }
 

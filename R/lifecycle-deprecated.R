@@ -1238,3 +1238,33 @@ scoped_bindings <- function(..., .env = .frame, .frame = caller_env()) {
   ))
   local_bindings(..., .env = .env, .frame = .frame)
 }
+
+namespaced_uq_deprecation_id <- "namespaced rlang::UQ()"
+namespaced_uq_deprecation_msg <- paste0(
+  "Prefixing `UQ()` with the rlang namespace is deprecated as of rlang 0.3.0.\n",
+  "Please use the non-prefixed form or `!!` instead.\n",
+  "\n",
+  "  # Bad:\n",
+  "  rlang::expr(mean(rlang::UQ(var) * 100))\n",
+  "\n",
+  "  # Ok:\n",
+  "  rlang::expr(mean(UQ(var) * 100))\n",
+  "\n",
+  "  # Good:\n",
+  "  rlang::expr(mean(!!var * 100))\n"
+)
+
+namespaced_uqs_deprecation_id <- "namespaced rlang::UQS()"
+namespaced_uqs_deprecation_msg <- paste0(
+  "Prefixing `UQS()` with the rlang namespace is deprecated as of rlang 0.3.0.\n",
+  "Please use the non-prefixed form or `!!!` instead.\n",
+  "\n",
+  "  # Bad:\n",
+  "  rlang::expr(mean(rlang::UQS(args)))\n",
+  "\n",
+  "  # Ok:\n",
+  "  rlang::expr(mean(UQS(args)))\n",
+  "\n",
+  "  # Good:\n",
+  "  rlang::expr(mean(!!!args))\n"
+)

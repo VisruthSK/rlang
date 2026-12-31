@@ -424,6 +424,9 @@ set_env <- function(env, new_env = caller_env()) {
 env_poke_parent <- function(env, new_env) {
   check_environment(env)
   check_environment(new_env)
+  if (isNamespace(env)) {
+    abort("Can't change the parent of a namespace environment")
+  }
   .Call(ffi_env_poke_parent, env, new_env)
 }
 `env_parent<-` <- function(x, value) {

@@ -3,13 +3,6 @@
 
 r_obj* rlang_ns_env;
 
-r_obj* r_ns_env(const char* pkg) {
-    r_obj* pkg_str = KEEP(r_chr(pkg));
-    r_obj* ns = R_FindNamespace(pkg_str);
-    FREE(1);
-    return ns;
-}
-
 r_obj* r_base_ns_get(const char* name) {
     return r_env_get(r_envs.base, r_sym(name));
 }
@@ -248,8 +241,8 @@ bool r_env_has_missing(r_obj* env, r_obj* sym) {
     return r_as_bool(out);
 }
 
-void r_init_rlang_ns_env(void) {
-    rlang_ns_env = r_ns_env("rlang");
+void r_init_rlang_ns_env(r_obj* ns) {
+    rlang_ns_env = ns;
 }
 
 void r_init_library_env(void) {
@@ -276,12 +269,9 @@ void r_init_library_env(void) {
 
     remove_call = r_parse("remove(list = y, envir = x, inherits = z)");
     r_preserve(remove_call);
-
-    r_methods_ns_env = r_parse_eval("asNamespace('methods')", r_envs.base);
 }
 
 r_obj* rlang_ns_env = NULL;
-r_obj* r_methods_ns_env = NULL;
 
 #if R_VERSION < R_Version(4, 1, 0)
 static r_obj* new_env_call = NULL;

@@ -15,7 +15,6 @@
 #include "env.c"
 #include "env-binding.c"
 #include "eval.c"
-#include "export.c"
 #include "fn.c"
 #include "formula.c"
 #include "globals.c"
@@ -77,11 +76,11 @@ static r_obj* shared_xyz_env;
 // provided in the library. Register this function in your init file
 // and `.Call()` it from your `.onLoad()` hook.
 r_obj* r_init_library(r_obj* ns) {
-    if (!R_IsNamespaceEnv(ns)) {
+    if (!r_is_environment(ns)) {
         Rf_errorcall(
             r_null,
             "Can't initialise rlang library.\n"
-            "x `ns` must be a namespace environment."
+            "x `ns` must be an environment."
         );
     }
 
@@ -93,7 +92,6 @@ r_obj* r_init_library(r_obj* ns) {
         getenv("RLIB_USE_LOCAL_PRECIOUS_LIST") || getenv("CI");
 
     // Need to be first
-    r_init_library_vendor(); // Needed for xxh used in `r_preserve()`
     r_init_library_globals_syms();
     r_init_library_obj(ns);
     r_init_library_globals(ns);
@@ -116,17 +114,13 @@ r_obj* r_init_library(r_obj* ns) {
     );
     r_preserve(shared_xyz_env);
 
-    r_init_library_sym();
     r_init_library_eval();
     r_init_library_env();
-    r_init_rlang_ns_env();
-    r_init_library_arg();
+    r_init_rlang_ns_env(ns);
     r_init_library_call();
     r_init_library_cnd();
     r_init_library_dyn_array();
     r_init_library_fn();
-    r_init_library_quo();
-    r_init_library_session();
     r_init_library_stack();
 
     // Return a SEXP so the init function can be called from R
