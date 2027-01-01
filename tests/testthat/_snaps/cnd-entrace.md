@@ -263,6 +263,17 @@
           ##  1. \-rlang (local) f(warning)
           ##  2.   \-rlang (local) g(do)
           ##  3.     \-rlang (local) h(do)
+          ## 
+          ## [[3]]
+          ## <warning/rlang_warning>
+          ## Warning in `h()`:
+          ## foo
+          ## ---
+          ## Backtrace:
+          ##     x
+          ##  1. \-rlang (local) f(warning)
+          ##  2.   \-rlang (local) g(do)
+          ##  3.     \-rlang (local) h(do)
 
 # can't set backtrace-on-warning to reminder
 
